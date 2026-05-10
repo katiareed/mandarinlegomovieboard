@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Video Trailer Storyboard | Mandarin Movie Trailer Project</title>
+<meta name="description" content="An interactive storyboard workspace for building a Mandarin movie trailer. Plan scenes in English and Pinyin, track progress, and export your work as a PDF." />
+
+<style>
+/* =========================================================
+   FONTS
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Noto+Serif+SC:wght@400;700;900&display=swap');
+
+/* =========================================================
+   ROOT TOKENS
+   ========================================================= */
+:root {
+  --bg-0: #0a0a0f;
+  --bg-1: #11121a;
+  --bg-2: #1a1c28;
+  --bg-3: #232636;
+  --ink-0: #f4f1ea;
+  --ink-1: #c9c4b8;
+  --ink-2: #8a8676;
+  --line: rgba(244, 241, 234, 0.08);
+  --line-strong: rgba(244, 241, 234, 0.18);
+
+  --accent: #f0ec3a;     /* hazard yellow */
+  --accent-2: #ff5b3a;   /* signal red */
+  --accent-3: #4ad9c9;   /* mandarin teal */
+  --accent-warn: #ff8f3a;
+
+  --serif: 'Fraunces', 'Times New Roman', serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --hanzi: 'Noto Serif SC', serif;
+
+  --shadow-1: 0 1px 0 rgba(255,255,255,0.04) inset, 0 8px 24px rgba(0,0,0,0.4);
+  --shadow-2: 0 1px 0 rgba(255,255,255,0.06) inset, 0 24px 60px rgba(0,0,0,0.55);
+}
+
+/* =========================================================
+   RESET
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--ink-0);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* =========================================================
+   GRAIN + GLOW BACKGROUND
+   ========================================================= */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgba(74, 217, 201, 0.08), transparent 70%),
+    radial-gradient(50% 40% at 10% 80%, rgba(255, 91, 58, 0.07), transparent 70%),
+    radial-gradient(40% 30% at 50% 50%, rgba(240, 236, 58, 0.04), transparent 70%);
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+/* =========================================================
+   TOP NAV
+   ========================================================= */
+.topnav {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: rgba(10, 10, 15, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-1); }
+.brand-mark {
+  width: 28px; height: 28px;
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--bg-0);
+  font-family: var(--serif); font-weight: 900; font-style: italic;
+  border-radius: 50%;
+  transform: rotate(-8deg);
+}
+.nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 9px 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--ink-0);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+.btn:hover { background: var(--ink-0); color: var(--bg-0); border-color: var(--ink-0); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); color: var(--bg-0); border-color: var(--accent); }
+.btn-primary:hover { background: var(--ink-0); border-color: var(--ink-0); }
+.btn-ghost { border-color: var(--line); }
+.lang-toggle {
+  display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden;
+}
+.lang-toggle button {
+  padding: 8px 14px; background: transparent; border: 0; color: var(--ink-1);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+}
+.lang-toggle button[aria-pressed="true"] { background: var(--ink-0); color: var(--bg-0); }
+
+/* =========================================================
+   LAYOUT (sidebar + content)
+   ========================================================= */
+.layout {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 0;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static !important; height: auto !important; border-right: 0 !important; border-bottom: 1px solid var(--line); }
+  .toc { display: none; }
+  .toc-mobile-toggle { display: inline-flex !important; }
+}
+
+/* SIDEBAR */
+.sidebar {
+  position: sticky; top: 60px;
+  height: calc(100vh - 60px);
+  padding: 36px 24px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+.sidebar-eyebrow {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink-2); margin-bottom: 16px;
+}
+.toc { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.toc a {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 10px 12px; border-radius: 8px;
+  color: var(--ink-1); text-decoration: none;
+  font-family: var(--serif); font-size: 15px;
+  border-left: 2px solid transparent;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.toc a .num {
+  font-family: var(--mono); font-size: 10px; color: var(--ink-2); letter-spacing: 0.1em;
+  flex-shrink: 0;
+}
+.toc a:hover { color: var(--ink-0); background: var(--bg-1); }
+.toc a.active {
+  color: var(--accent); border-left-color: var(--accent); background: var(--bg-1);
+}
+.toc a.active .num { color: var(--accent); }
+.toc-mobile-toggle { display: none; }
+
+/* CONTENT */
+.content { padding: 64px 56px 96px; min-width: 0; }
+@media (max-width: 768px) { .content { padding: 40px 22px 64px; } }
+
+section { scroll-margin-top: 80px; padding: 80px 0; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.section-eyebrow {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--accent-3); margin-bottom: 18px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section-eyebrow::before {
+  content: ''; display: block; width: 32px; height: 1px; background: var(--accent-3);
+}
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 18px; }
+h1 { font-size: clamp(48px, 8vw, 112px); font-weight: 300; }
+h1 em { font-style: italic; font-weight: 700; color: var(--accent); }
+h2 { font-size: clamp(32px, 4.2vw, 56px); margin-bottom: 28px; }
+h2 em { font-style: italic; font-weight: 700; }
+h3 { font-size: 24px; font-weight: 600; }
+p { color: var(--ink-1); max-width: 68ch; }
+a { color: var(--accent-3); }
+
+/* =========================================================
+   HERO
+   ========================================================= */
+.hero { padding: 80px 0 100px; position: relative; }
+.hero-meta {
+  display: flex; flex-wrap: wrap; gap: 28px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-2); margin-bottom: 40px;
+}
+.hero-meta span strong { color: var(--ink-0); font-weight: 600; }
+.hero h1 { max-width: 14ch; }
+.hero-zh {
+  font-family: var(--hanzi); font-weight: 900;
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 1; color: var(--ink-0);
+  margin: 28px 0 8px;
+  display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+}
+.hero-zh .pinyin {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  font-size: 0.32em; color: var(--ink-2); letter-spacing: 0.04em;
+}
+.hero-lede { font-size: 21px; max-width: 56ch; margin-top: 32px; color: var(--ink-1); }
+.hero-lede em { color: var(--accent); font-style: italic; }
+.hero-actions { margin-top: 40px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+.hero-decor {
+  position: absolute; right: 0; top: 60px; pointer-events: none;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; color: var(--ink-2);
+  text-align: right;
+}
+.hero-decor .frame {
+  width: 220px; height: 130px;
+  border: 1px solid var(--line-strong); margin-left: auto;
+  position: relative; margin-bottom: 12px;
+  background:
+    linear-gradient(135deg, transparent 49%, var(--line-strong) 49%, var(--line-strong) 51%, transparent 51%);
+}
+.hero-decor .frame::before, .hero-decor .frame::after {
+  content: ''; position: absolute; width: 8px; height: 8px;
+  border: 1px solid var(--accent);
+}
+.hero-decor .frame::before { top: -4px; left: -4px; border-right: 0; border-bottom: 0; }
+.hero-decor .frame::after { bottom: -4px; right: -4px; border-left: 0; border-top: 0; }
+@media (max-width: 768px) { .hero-decor { display: none; } }
+
+/* =========================================================
+   OBJECTIVES BANNER
+   ========================================================= */
+.objectives {
+  padding: 28px 28px;
+  background: var(--accent);
+  color: var(--bg-0);
+  border-radius: 4px;
+  display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: start;
+  margin: 24px 0 0;
+  position: relative; overflow: hidden;
+}
+.objectives::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0;
+  width: 12px;
+  background: repeating-linear-gradient(45deg, var(--bg-0) 0 8px, transparent 8px 16px);
+}
+.objectives-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.22em;
+  text-transform: uppercase; font-weight: 700;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  border-right: 2px solid var(--bg-0); padding-right: 14px;
+}
+.objectives ol {
+  margin: 0; padding-left: 0; list-style: none;
+  counter-reset: obj;
+  display: grid; gap: 10px;
+}
+.objectives li {
+  counter-increment: obj;
+  font-family: var(--serif); font-size: 17px; font-weight: 500;
+  padding-left: 38px; position: relative;
+}
+.objectives li::before {
+  content: counter(obj, decimal-leading-zero);
+  position: absolute; left: 0; top: 1px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  background: var(--bg-0); color: var(--accent);
+  padding: 3px 6px; border-radius: 2px;
+}
+@media (max-width: 600px) {
+  .objectives { grid-template-columns: 1fr; }
+  .objectives-label { writing-mode: horizontal-tb; transform: none; border-right: 0; border-bottom: 2px solid var(--bg-0); padding-right: 0; padding-bottom: 8px; }
+}
+
+/* =========================================================
+   FEATURE GRID
+   ========================================================= */
+.grid-features {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px;
+  background: var(--line); margin-top: 24px;
+  border: 1px solid var(--line);
+}
+.feature {
+  background: var(--bg-1); padding: 28px 24px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: background 0.3s ease;
+}
+.feature:hover { background: var(--bg-2); }
+.feature-num { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.16em; }
+.feature h3 { margin: 0; font-size: 20px; font-weight: 700; font-style: italic; }
+.feature p { font-size: 14px; color: var(--ink-1); margin: 0; }
+
+/* =========================================================
+   STORYBOARD GRID
+   ========================================================= */
+.storyboard-controls {
+  display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+  padding: 16px; background: var(--bg-1); border: 1px solid var(--line);
+  border-radius: 4px; margin-bottom: 24px;
+}
+.storyboard-controls .progress-summary {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em;
+  color: var(--ink-1); margin-right: auto;
+}
+.storyboard-controls .progress-summary strong { color: var(--accent); font-size: 18px; }
+
+.storyboard {
+  display: grid; gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+}
+.scene {
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  padding: 0;
+  position: relative;
+  display: flex; flex-direction: column;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.scene:hover { border-color: var(--line-strong); }
+.scene-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+.scene-id {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em;
+  color: var(--ink-2);
+}
+.scene-id strong { color: var(--accent); margin-right: 6px; }
+.scene-title-input {
+  background: transparent; border: 0;
+  font-family: var(--serif); font-size: 17px; font-style: italic; font-weight: 600;
+  color: var(--ink-0); width: 100%;
+  border-bottom: 1px dashed var(--line);
+  padding: 4px 0;
+  text-align: right;
+}
+.scene-title-input:focus { outline: 0; border-bottom-color: var(--accent); }
+
+.scene-frame {
+  aspect-ratio: 16 / 9;
+  background:
+    repeating-linear-gradient(0deg, var(--bg-2) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, var(--bg-2) 0 1px, transparent 1px 24px),
+    var(--bg-0);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  display: grid; place-items: center;
+  text-align: center;
+}
+.scene-frame textarea {
+  width: 100%; height: 100%;
+  background: transparent; border: 0;
+  padding: 18px;
+  resize: none;
+  color: var(--ink-1);
+  font-family: var(--serif); font-style: italic; font-size: 14px;
+  text-align: center;
+}
+.scene-frame textarea::placeholder { color: var(--ink-2); }
+.scene-frame textarea:focus { outline: 0; background: rgba(240, 236, 58, 0.04); }
+.scene-frame .corner {
+  position: absolute; width: 10px; height: 10px;
+  border: 1px solid var(--accent);
+}
+.scene-frame .corner.tl { top: 6px; left: 6px; border-right: 0; border-bottom: 0; }
+.scene-frame .corner.tr { top: 6px; right: 6px; border-left: 0; border-bottom: 0; }
+.scene-frame .corner.bl { bottom: 6px; left: 6px; border-right: 0; border-top: 0; }
+.scene-frame .corner.br { bottom: 6px; right: 6px; border-left: 0; border-top: 0; }
+
+.scene-fields { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em;
+  color: var(--ink-2); text-transform: uppercase;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.field label .lang-tag {
+  font-family: var(--serif); font-style: italic; font-weight: 500;
+  color: var(--accent-3); text-transform: none; letter-spacing: 0;
+}
+.field input, .field textarea {
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  color: var(--ink-0);
+  padding: 8px 10px;
+  font-family: var(--serif); font-size: 14px;
+  border-radius: 2px;
+  transition: border-color 0.2s ease;
+}
+.field textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+.field input:focus, .field textarea:focus { outline: 0; border-color: var(--accent); }
+
+.field-pinyin input { font-family: var(--mono); font-size: 13px; color: var(--accent-3); letter-spacing: 0.02em; }
+.field-hanzi input { font-family: var(--hanzi); font-size: 16px; font-weight: 700; color: var(--ink-0); }
+
+.scene-footer {
+  padding: 12px 18px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+}
+.scene-check { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-2); }
+.scene-check input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 16px; height: 16px; border: 1px solid var(--line-strong);
+  border-radius: 2px; cursor: pointer; position: relative; background: var(--bg-0);
+}
+.scene-check input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.scene-check input[type="checkbox"]:checked::after {
+  content: '✓'; position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--bg-0); font-weight: 900; font-size: 12px;
+}
+.scene.complete { border-color: var(--accent); }
+.scene.complete .scene-header { background: linear-gradient(90deg, rgba(240, 236, 58, 0.12), var(--bg-2)); }
+.scene-copy { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; padding: 6px 10px; border-radius: 2px; background: transparent; border: 1px solid var(--line-strong); color: var(--ink-1); }
+.scene-copy:hover { background: var(--ink-0); color: var(--bg-0); border-color: var(--ink-0); }
+.scene-copy.copied { background: var(--accent-3); color: var(--bg-0); border-color: var(--accent-3); }
+
+/* =========================================================
+   TABS
+   ========================================================= */
+.tabs { margin-top: 16px; }
+.tab-list {
+  display: flex; gap: 0; border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.tab-list button {
+  background: transparent; border: 0; color: var(--ink-2);
+  padding: 14px 22px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.tab-list button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-list button:hover { color: var(--ink-0); }
+.tab-panel { padding: 28px 0; display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.vocab-table {
+  width: 100%; border-collapse: collapse;
+  font-family: var(--serif);
+}
+.vocab-table th, .vocab-table td {
+  text-align: left; padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.vocab-table th {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em;
+  text-transform: uppercase; color: var(--ink-2); font-weight: 400;
+}
+.vocab-table .hanzi { font-family: var(--hanzi); font-size: 22px; font-weight: 700; color: var(--ink-0); }
+.vocab-table .pinyin { font-family: var(--mono); font-size: 13px; color: var(--accent-3); }
+.vocab-table .en { color: var(--ink-1); }
+.vocab-trigger {
+  background: transparent; border: 0; padding: 0;
+  color: var(--accent); border-bottom: 1px dotted var(--accent);
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+}
+
+/* =========================================================
+   ACCORDIONS
+   ========================================================= */
+.accordion { border-top: 1px solid var(--line); }
+.accordion details {
+  border-bottom: 1px solid var(--line);
+}
+.accordion summary {
+  list-style: none; cursor: pointer;
+  padding: 22px 4px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--serif); font-size: 22px; font-weight: 600; font-style: italic;
+}
+.accordion summary::-webkit-details-marker { display: none; }
+.accordion summary .acc-num {
+  font-family: var(--mono); font-size: 12px; font-style: normal; font-weight: 400;
+  letter-spacing: 0.18em; color: var(--ink-2); margin-right: 18px;
+}
+.accordion summary .acc-icon {
+  width: 28px; height: 28px; border: 1px solid var(--line-strong); border-radius: 50%;
+  display: grid; place-items: center;
+  transition: transform 0.3s ease, background 0.3s ease;
+  font-family: var(--mono); font-style: normal;
+}
+.accordion details[open] summary .acc-icon { transform: rotate(45deg); background: var(--accent); color: var(--bg-0); border-color: var(--accent); }
+.accordion .acc-body { padding: 8px 4px 28px; color: var(--ink-1); }
+.accordion .acc-body p { margin: 0 0 12px; }
+
+/* =========================================================
+   RUBRIC
+   ========================================================= */
+.rubric {
+  display: grid; grid-template-columns: 1.2fr repeat(4, 1fr);
+  border: 1px solid var(--line);
+  font-family: var(--serif); font-size: 14px;
+  margin-top: 16px;
+}
+.rubric > div { padding: 14px 16px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.rubric > div:nth-child(5n) { border-right: 0; }
+.rubric .rubric-head {
+  background: var(--bg-2);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.rubric .rubric-criterion { background: var(--bg-1); font-style: italic; font-weight: 600; color: var(--ink-0); }
+.rubric .level-4 { color: var(--ink-0); }
+.rubric .level-3 { color: var(--ink-1); }
+.rubric .level-2 { color: var(--ink-2); }
+.rubric .level-1 { color: var(--ink-2); font-style: italic; }
+@media (max-width: 760px) {
+  .rubric { grid-template-columns: 1fr; }
+  .rubric > div { border-right: 0; }
+}
+
+/* =========================================================
+   REFLECTION
+   ========================================================= */
+.reflection {
+  display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  margin-top: 16px;
+}
+.reflect-card {
+  background: var(--bg-1); border: 1px solid var(--line);
+  padding: 24px; position: relative;
+}
+.reflect-card .qmark {
+  position: absolute; top: -22px; left: 18px;
+  font-family: var(--serif); font-size: 80px; line-height: 1;
+  font-style: italic; color: var(--accent-2); font-weight: 900;
+}
+.reflect-card h3 { font-size: 18px; font-style: italic; margin-bottom: 10px; }
+.reflect-card textarea {
+  width: 100%; min-height: 90px; resize: vertical;
+  background: var(--bg-0); border: 1px solid var(--line);
+  color: var(--ink-0); padding: 10px;
+  font-family: var(--serif); font-size: 14px; line-height: 1.6;
+  border-radius: 2px;
+}
+.reflect-card textarea:focus { outline: 0; border-color: var(--accent); }
+
+/* =========================================================
+   PROGRESS
+   ========================================================= */
+.progress-track {
+  display: flex; flex-direction: column; gap: 8px; margin-top: 16px;
+}
+.progress-item {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 16px; background: var(--bg-1); border: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.progress-item:hover { background: var(--bg-2); border-color: var(--line-strong); }
+.progress-item input[type="checkbox"] {
+  appearance: none; -webkit-appearance: none;
+  width: 22px; height: 22px;
+  border: 1px solid var(--line-strong); border-radius: 50%;
+  background: var(--bg-0); position: relative; cursor: pointer;
+  flex-shrink: 0;
+}
+.progress-item input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.progress-item input[type="checkbox"]:checked::after {
+  content: '✓'; position: absolute; inset: 0;
+  display: grid; place-items: center;
+  color: var(--bg-0); font-weight: 900;
+}
+.progress-item.done .label { text-decoration: line-through; color: var(--ink-2); }
+.progress-item .label { font-family: var(--serif); font-size: 17px; flex: 1; }
+.progress-item .step { font-family: var(--mono); font-size: 10px; color: var(--ink-2); letter-spacing: 0.18em; }
+.progress-bar {
+  height: 6px; background: var(--bg-2); border: 1px solid var(--line);
+  margin-top: 18px; position: relative; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--accent);
+  width: 0%;
+  transition: width 0.4s ease;
+}
+.progress-bar-fill::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,0.18) 6px 12px);
+  animation: stripes 1.5s linear infinite;
+}
+@keyframes stripes { from { background-position: 0 0; } to { background-position: 24px 0; } }
+.progress-readout {
+  display: flex; justify-content: space-between; margin-top: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--ink-2);
+}
+.progress-readout strong { color: var(--accent); font-size: 14px; }
+
+/* =========================================================
+   GLOSSARY POPUP
+   ========================================================= */
+.gloss {
+  border-bottom: 1px dotted var(--accent-3);
+  cursor: help; color: var(--accent-3);
+  font-style: italic;
+  background: transparent; border-left: 0; border-right: 0; border-top: 0;
+  padding: 0;
+}
+.gloss-popover {
+  position: fixed; z-index: 100;
+  background: var(--bg-2); border: 1px solid var(--accent-3);
+  padding: 14px 16px; max-width: 280px;
+  box-shadow: var(--shadow-2);
+  font-family: var(--serif); font-size: 14px; color: var(--ink-1);
+  opacity: 0; pointer-events: none;
+  transform: translateY(6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.gloss-popover.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.gloss-popover .term-zh { font-family: var(--hanzi); font-size: 22px; font-weight: 700; color: var(--ink-0); display: block; }
+.gloss-popover .term-py { font-family: var(--mono); font-size: 12px; color: var(--accent-3); display: block; margin: 2px 0 8px; }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+footer {
+  position: relative; z-index: 2;
+  border-top: 1px solid var(--line);
+  padding: 56px 56px;
+  background: var(--bg-1);
+  display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-2); letter-spacing: 0.06em;
+}
+@media (max-width: 760px) { footer { grid-template-columns: 1fr; padding: 40px 22px; } }
+footer h4 { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink-0); margin: 0 0 12px; letter-spacing: -0.01em; font-weight: 600; }
+footer p { color: var(--ink-2); font-family: var(--serif); font-size: 14px; margin: 0 0 8px; max-width: 38ch; }
+.footer-mark { font-family: var(--serif); font-style: italic; font-weight: 900; font-size: 56px; color: var(--accent); line-height: 1; }
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+.toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--accent); color: var(--bg-0);
+  padding: 12px 22px; border-radius: 2px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700;
+  z-index: 200;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* =========================================================
+   BILINGUAL TOGGLE
+   ========================================================= */
+body[data-lang="zh"] .lang-en { display: none; }
+body[data-lang="en"] .lang-zh { display: none; }
+.lang-zh { font-family: var(--hanzi); }
+
+/* =========================================================
+   SCROLL REVEAL
+   ========================================================= */
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.in { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .progress-bar-fill::after { animation: none; }
+  html { scroll-behavior: auto; }
+}
+
+/* =========================================================
+   PRINT (PDF EXPORT)
+   ========================================================= */
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  body::before, body::after { display: none; }
+  .topnav, .sidebar, footer, .hero-decor, .nav-actions, .lang-toggle,
+  #section-reflection, #section-rubric, #section-features, #section-progress,
+  #section-vocab, #section-tips, .scene-copy, .storyboard-controls .btn,
+  .toast, .gloss-popover { display: none !important; }
+  .layout { grid-template-columns: 1fr; max-width: 100%; }
+  .content { padding: 0; }
+  section { padding: 0 0 12pt; border: 0; page-break-inside: avoid; }
+  h1 { font-size: 28pt; color: #000; }
+  h1 em { color: #000; font-style: italic; }
+  h2 { font-size: 18pt; color: #000; margin-top: 12pt; }
+  .hero { padding: 0 0 12pt; }
+  .hero-zh { color: #000; font-size: 24pt; }
+  .hero-zh .pinyin { color: #444; }
+  .hero-meta { color: #444; }
+  .hero-lede { font-size: 11pt; color: #000; }
+  .hero-lede em { color: #000; }
+  .objectives {
+    background: #fff !important; color: #000 !important;
+    border: 1.5pt solid #000; padding: 12pt;
+  }
+  .objectives::after { display: none; }
+  .objectives-label { color: #000; border-color: #000; }
+  .objectives li::before { background: #000; color: #fff; }
+  .storyboard { display: block; }
+  .scene {
+    background: #fff; border: 1.5pt solid #000;
+    page-break-inside: avoid; margin-bottom: 14pt;
+  }
+  .scene-header { background: #f0f0f0; border-bottom: 1pt solid #000; padding: 8pt 10pt; }
+  .scene-id, .scene-id strong { color: #000; }
+  .scene-title-input { color: #000; border-bottom: 1pt dashed #444; }
+  .scene-frame {
+    background: #fafafa;
+    aspect-ratio: 16 / 9;
+    border-bottom: 1pt solid #000;
+  }
+  .scene-frame textarea { color: #000; }
+  .scene-frame .corner { border-color: #000; }
+  .scene-fields { padding: 8pt 10pt; }
+  .field label { color: #444; }
+  .field input, .field textarea {
+    background: #fff; border: 0.5pt solid #999; color: #000;
+  }
+  .field-pinyin input { color: #444; }
+  .field-hanzi input { color: #000; }
+  .scene-footer { border-top: 1pt solid #ccc; padding: 6pt 10pt; }
+  .scene-check { color: #444; }
+  .scene-check input[type="checkbox"]:checked { background: #000; border-color: #000; }
+  .scene-check input[type="checkbox"]:checked::after { color: #fff; }
+  /* Force form values to print */
+  input, textarea { -webkit-print-color-adjust: exact; color-adjust: exact; }
+  /* Show all tabs when printing */
+  .tab-panel { display: block !important; }
+  .tab-list { display: none; }
+  /* Page break helpers */
+  #section-storyboard { page-break-before: always; }
+  .scene { break-inside: avoid; }
+}
+</style>
+</head>
+
+<body data-lang="en">
+
+<!-- ===================== TOP NAV ===================== -->
+<header class="topnav" role="banner">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">M</div>
+    <span><span class="lang-en">Mandarin Studio</span><span class="lang-zh">普通话工作室</span> // NAIS</span>
+  </div>
+  <div class="nav-actions">
+    <div class="lang-toggle" role="group" aria-label="Language toggle">
+      <button id="btnLangEn" aria-pressed="true" aria-label="English">EN</button>
+      <button id="btnLangZh" aria-pressed="false" aria-label="中文">中</button>
+    </div>
+    <button class="btn btn-ghost" id="btnSave" type="button">Save Draft</button>
+    <button class="btn btn-primary" id="btnExportPdf" type="button">Download PDF</button>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- ===================== SIDEBAR TOC ===================== -->
+  <aside class="sidebar" role="navigation" aria-label="Table of contents">
+    <div class="sidebar-eyebrow">Table of Contents // 目录</div>
+    <ul class="toc">
+      <li><a href="#section-hero" class="active"><span class="num">01</span> The Brief</a></li>
+      <li><a href="#section-objectives"><span class="num">02</span> Objectives</a></li>
+      <li><a href="#section-features"><span class="num">03</span> What You Build</a></li>
+      <li><a href="#section-storyboard"><span class="num">04</span> Storyboard</a></li>
+      <li><a href="#section-vocab"><span class="num">05</span> Vocabulary</a></li>
+      <li><a href="#section-tips"><span class="num">06</span> Tips & Tools</a></li>
+      <li><a href="#section-rubric"><span class="num">07</span> Rubric</a></li>
+      <li><a href="#section-reflection"><span class="num">08</span> Reflection</a></li>
+      <li><a href="#section-progress"><span class="num">09</span> Progress</a></li>
+    </ul>
+  </aside>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="content" role="main">
+
+    <!-- HERO -->
+    <section id="section-hero" class="hero" aria-labelledby="heroTitle">
+      <div class="hero-meta reveal">
+        <span><strong>Issue 01</strong> // Mandarin Cinema Lab</span>
+        <span><strong>Grades 9–12</strong> // 高中</span>
+        <span><strong>Duration</strong> // 6 Sessions</span>
+        <span><strong>Run Time</strong> // 60–90s Trailer</span>
+      </div>
+      <h1 id="heroTitle" class="reveal">Video Trailer<br>Story<em>board</em>.</h1>
+      <div class="hero-zh reveal">
+        <span lang="zh">电影预告片</span>
+        <span class="pinyin">diàn yǐng yù gào piàn</span>
+      </div>
+      <p class="hero-lede reveal">
+        Welcome to the writers' room. Over the next six sessions, you and your team will pitch, plot, and produce a Mandarin movie trailer that <em>actually sounds like a movie trailer</em>. This page is your storyboard, your script, your vocabulary bank, and your submission file. Fill it in. Tick things off. Export the PDF when you are ready to hand in.
+      </p>
+      <div class="hero-actions reveal">
+        <a href="#section-storyboard" class="btn btn-primary">Open the Storyboard</a>
+        <a href="#section-objectives" class="btn">Read the Brief</a>
+      </div>
+
+      <div class="hero-decor" aria-hidden="true">
+        <div class="frame"></div>
+        Frame 01 // Aspect 16:9 // Take 1
+      </div>
+    </section>
+
+    <!-- OBJECTIVES BANNER -->
+    <section id="section-objectives" aria-labelledby="objTitle">
+      <div class="section-eyebrow">Section 02</div>
+      <h2 id="objTitle">Learning <em>Objectives</em>.</h2>
+      <p>By the end of this project you will have written, storyboarded, recorded, and edited a short Mandarin movie trailer using a mix of English, Pinyin, and Hanzi. The work below is what we are aiming for.</p>
+
+      <div class="objectives reveal">
+        <div class="objectives-label">Objectives 学习目标</div>
+        <ol>
+          <li>I will plan a six to nine scene Mandarin movie trailer using English notes, Pinyin, and Hanzi.</li>
+          <li>I will write character dialogue and a voice-over hook using accurate tones and target vocabulary.</li>
+          <li>I will collaborate with my team to assign roles (director, writer, editor, voice talent) and meet deadlines.</li>
+          <li>I will use AI tools as scaffolds, not substitutes, and credit any source I use.</li>
+          <li>I will export a polished PDF storyboard and submit it alongside the final trailer file.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="section-features" aria-labelledby="featTitle">
+      <div class="section-eyebrow">Section 03</div>
+      <h2 id="featTitle">What You Will <em>Build</em>.</h2>
+      <p>Three deliverables, one big idea. Each piece feeds the next, so do not skip ahead before the previous step is solid.</p>
+
+      <div class="grid-features reveal">
+        <article class="feature">
+          <span class="feature-num">A.01</span>
+          <h3>The Pitch</h3>
+          <p>One paragraph in English plus a tagline in Pinyin and Hanzi. Sells the trailer in under thirty seconds.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num">A.02</span>
+          <h3>The Storyboard</h3>
+          <p>Six to nine cinematic scenes with shot description, dialogue, voice-over, and Hanzi captions for each.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num">A.03</span>
+          <h3>The Trailer</h3>
+          <p>A 60–90 second video edited in CapCut or your preferred tool, exported and ready to screen.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-num">A.04</span>
+          <h3>The PDF</h3>
+          <p>Your finished storyboard exported from this page. The version you submit to Schoology.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- STORYBOARD -->
+    <section id="section-storyboard" aria-labelledby="boardTitle">
+      <div class="section-eyebrow">Section 04 // Workspace</div>
+      <h2 id="boardTitle">The <em>Storyboard</em>.</h2>
+      <p>Each card is one scene. Sketch a quick frame description, then write your dialogue and voice-over in English, Pinyin, and Hanzi. Tick the box when the scene is complete. Six scenes are required, three more are optional for ambitious teams.</p>
+
+      <div class="storyboard-controls" role="region" aria-label="Storyboard controls">
+        <div class="progress-summary">
+          Scenes Complete <strong id="sceneProgress">0 / 9</strong>
+        </div>
+        <button class="btn btn-ghost" id="btnClearScenes" type="button">Clear All</button>
+        <button class="btn btn-ghost" id="btnSaveScenes" type="button">Save Draft</button>
+        <button class="btn btn-primary" id="btnExportScenesPdf" type="button">Export PDF</button>
+      </div>
+
+      <div class="storyboard" id="storyboard"></div>
+    </section>
+
+    <!-- VOCABULARY (TABS) -->
+    <section id="section-vocab" aria-labelledby="vocabTitle">
+      <div class="section-eyebrow">Section 05</div>
+      <h2 id="vocabTitle">Vocabulary <em>Bank</em>.</h2>
+      <p>Words you will likely need. Tap any term in the storyboard with a dotted underline to see its glossary card.</p>
+
+      <div class="tabs">
+        <div class="tab-list" role="tablist">
+          <button role="tab" aria-selected="true" aria-controls="tabFilm" id="tabFilmBtn">Film & Genre</button>
+          <button role="tab" aria-selected="false" aria-controls="tabAction" id="tabActionBtn">Action Verbs</button>
+          <button role="tab" aria-selected="false" aria-controls="tabEmotion" id="tabEmotionBtn">Emotion & Tone</button>
+          <button role="tab" aria-selected="false" aria-controls="tabHook" id="tabHookBtn">Trailer Hooks</button>
+        </div>
+
+        <div class="tab-panel active" role="tabpanel" id="tabFilm" aria-labelledby="tabFilmBtn">
+          <table class="vocab-table">
+            <thead><tr><th>汉字</th><th>Pinyin</th><th>English</th><th>Use it for</th></tr></thead>
+            <tbody>
+              <tr><td class="hanzi" lang="zh">电影</td><td class="pinyin">diàn yǐng</td><td class="en">Movie</td><td>Title card, opening line</td></tr>
+              <tr><td class="hanzi" lang="zh">预告片</td><td class="pinyin">yù gào piàn</td><td class="en">Trailer</td><td>Voice-over intro</td></tr>
+              <tr><td class="hanzi" lang="zh">动作片</td><td class="pinyin">dòng zuò piàn</td><td class="en">Action film</td><td>Genre tag</td></tr>
+              <tr><td class="hanzi" lang="zh">科幻</td><td class="pinyin">kē huàn</td><td class="en">Sci-fi</td><td>Setting reveal</td></tr>
+              <tr><td class="hanzi" lang="zh">悬疑</td><td class="pinyin">xuán yí</td><td class="en">Mystery / suspense</td><td>Tension build</td></tr>
+              <tr><td class="hanzi" lang="zh">主角</td><td class="pinyin">zhǔ jué</td><td class="en">Main character</td><td>Hero introduction</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="tabAction" aria-labelledby="tabActionBtn">
+          <table class="vocab-table">
+            <thead><tr><th>汉字</th><th>Pinyin</th><th>English</th><th>Use it for</th></tr></thead>
+            <tbody>
+              <tr><td class="hanzi" lang="zh">逃跑</td><td class="pinyin">táo pǎo</td><td class="en">To escape / run away</td><td>Chase scene</td></tr>
+              <tr><td class="hanzi" lang="zh">战斗</td><td class="pinyin">zhàn dòu</td><td class="en">To fight / battle</td><td>Conflict scene</td></tr>
+              <tr><td class="hanzi" lang="zh">发现</td><td class="pinyin">fā xiàn</td><td class="en">To discover</td><td>Plot twist</td></tr>
+              <tr><td class="hanzi" lang="zh">保护</td><td class="pinyin">bǎo hù</td><td class="en">To protect</td><td>Hero motivation</td></tr>
+              <tr><td class="hanzi" lang="zh">寻找</td><td class="pinyin">xún zhǎo</td><td class="en">To search for</td><td>Quest setup</td></tr>
+              <tr><td class="hanzi" lang="zh">改变</td><td class="pinyin">gǎi biàn</td><td class="en">To change</td><td>Transformation</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="tabEmotion" aria-labelledby="tabEmotionBtn">
+          <table class="vocab-table">
+            <thead><tr><th>汉字</th><th>Pinyin</th><th>English</th><th>Use it for</th></tr></thead>
+            <tbody>
+              <tr><td class="hanzi" lang="zh">害怕</td><td class="pinyin">hài pà</td><td class="en">Afraid</td><td>Tense moments</td></tr>
+              <tr><td class="hanzi" lang="zh">勇敢</td><td class="pinyin">yǒng gǎn</td><td class="en">Brave</td><td>Hero arc</td></tr>
+              <tr><td class="hanzi" lang="zh">绝望</td><td class="pinyin">jué wàng</td><td class="en">Hopeless / desperate</td><td>Lowest point</td></tr>
+              <tr><td class="hanzi" lang="zh">希望</td><td class="pinyin">xī wàng</td><td class="en">Hope</td><td>Final beat</td></tr>
+              <tr><td class="hanzi" lang="zh">愤怒</td><td class="pinyin">fèn nù</td><td class="en">Anger / fury</td><td>Conflict spike</td></tr>
+              <tr><td class="hanzi" lang="zh">惊讶</td><td class="pinyin">jīng yà</td><td class="en">Surprised</td><td>Reveal moment</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tab-panel" role="tabpanel" id="tabHook" aria-labelledby="tabHookBtn">
+          <table class="vocab-table">
+            <thead><tr><th>汉字</th><th>Pinyin</th><th>English</th><th>Copy it</th></tr></thead>
+            <tbody>
+              <tr><td class="hanzi" lang="zh">在一个不远的未来…</td><td class="pinyin">zài yí gè bù yuǎn de wèi lái…</td><td class="en">In a not-so-distant future…</td><td><button class="btn btn-ghost copy-line" data-copy="在一个不远的未来…">Copy</button></td></tr>
+              <tr><td class="hanzi" lang="zh">没有人知道真相</td><td class="pinyin">méi yǒu rén zhī dào zhēn xiàng</td><td class="en">No one knows the truth</td><td><button class="btn btn-ghost copy-line" data-copy="没有人知道真相">Copy</button></td></tr>
+              <tr><td class="hanzi" lang="zh">直到现在</td><td class="pinyin">zhí dào xiàn zài</td><td class="en">Until now</td><td><button class="btn btn-ghost copy-line" data-copy="直到现在">Copy</button></td></tr>
+              <tr><td class="hanzi" lang="zh">即将上映</td><td class="pinyin">jí jiāng shàng yìng</td><td class="en">Coming soon</td><td><button class="btn btn-ghost copy-line" data-copy="即将上映">Copy</button></td></tr>
+              <tr><td class="hanzi" lang="zh">一个英雄即将诞生</td><td class="pinyin">yí gè yīng xióng jí jiāng dàn shēng</td><td class="en">A hero is about to be born</td><td><button class="btn btn-ghost copy-line" data-copy="一个英雄即将诞生">Copy</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPS / ACCORDIONS -->
+    <section id="section-tips" aria-labelledby="tipsTitle">
+      <div class="section-eyebrow">Section 06</div>
+      <h2 id="tipsTitle">Tips, Tools, <em>Tricks</em>.</h2>
+      <p>Open the panels you need. Skip the ones you do not.</p>
+
+      <div class="accordion">
+        <details>
+          <summary><span><span class="acc-num">A.</span>How do I write dialogue in Pinyin without losing the tones?</span><span class="acc-icon" aria-hidden="true">+</span></summary>
+          <div class="acc-body">
+            <p>Use tone marks, not numbers. <em>nǐ hǎo</em> reads better than <em>ni3 hao3</em>. If you are typing on a Mac, hold the vowel key for accent options. On Windows, install a Pinyin IME or paste from <a href="https://www.purpleculture.net/chinese-pinyin-converter/" target="_blank" rel="noopener">a Pinyin converter</a>. When in doubt, double-check the tone by reading the line out loud and asking yourself whether the meaning still makes sense.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="acc-num">B.</span>What is the difference between a voice-over and dialogue?</span><span class="acc-icon" aria-hidden="true">+</span></summary>
+          <div class="acc-body">
+            <p>Dialogue is what your characters say to each other on screen. Voice-over is the cinematic narrator voice that exists outside the story. Trailers usually open with a voice-over hook, then cut to dialogue, then return to the voice-over for the closing tagline. Mark VO clearly in your storyboard so your editor knows which audio track to use.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="acc-num">C.</span>Can I use AI to help with the script?</span><span class="acc-icon" aria-hidden="true">+</span></summary>
+          <div class="acc-body">
+            <p>Yes, with conditions. Use Gemini or your custom GPT to brainstorm taglines, suggest synonyms, or check your tones. Do not paste AI output as your final dialogue without editing it. The voice in your trailer must be yours. Cite any AI tool you used in the credits at the end of your video.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="acc-num">D.</span>How do I record clean audio at school?</span><span class="acc-icon" aria-hidden="true">+</span></summary>
+          <div class="acc-body">
+            <p>Find the quietest room you can. A walk-in closet or a corner of the library works better than a noisy classroom. Use the Voice Memos app on your phone, hold it about a hand's length from your mouth, and do at least three takes per line. Speak with intention. Trailers reward drama, not whispering.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span><span class="acc-num">E.</span>What if my Mandarin is still beginner level?</span><span class="acc-icon" aria-hidden="true">+</span></summary>
+          <div class="acc-body">
+            <p>Lean on the Trailer Hooks tab. Those phrases are designed to sound dramatic with minimum vocabulary. Build your scenes around three or four short, repeatable lines and let the visuals carry the rest. A short, accurate trailer beats a long, broken one every time.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- RUBRIC -->
+    <section id="section-rubric" aria-labelledby="rubricTitle">
+      <div class="section-eyebrow">Section 07</div>
+      <h2 id="rubricTitle">How You Will Be <em>Marked</em>.</h2>
+      <p>Four criteria, four levels. Aim for level four. Settle for level three. Anything below means a redraft.</p>
+
+      <div class="rubric" role="table" aria-label="Marking rubric">
+        <div class="rubric-head">Criterion</div>
+        <div class="rubric-head">4 — Excellent</div>
+        <div class="rubric-head">3 — Proficient</div>
+        <div class="rubric-head">2 — Developing</div>
+        <div class="rubric-head">1 — Emerging</div>
+
+        <div class="rubric-criterion">Mandarin Accuracy</div>
+        <div class="level-4">Tones, characters, and grammar are accurate throughout. Vocabulary is varied and well-chosen.</div>
+        <div class="level-3">Mostly accurate with a few small slips that do not affect meaning.</div>
+        <div class="level-2">Frequent errors but the meaning still comes through.</div>
+        <div class="level-1">Errors block understanding in multiple scenes.</div>
+
+        <div class="rubric-criterion">Storyboard Quality</div>
+        <div class="level-4">Six or more scenes with vivid frame descriptions, clear shot logic, and strong cinematic choices.</div>
+        <div class="level-3">Six scenes with clear descriptions and a logical flow.</div>
+        <div class="level-2">Fewer than six scenes or unclear descriptions.</div>
+        <div class="level-1">Scenes are missing, generic, or out of order.</div>
+
+        <div class="rubric-criterion">Creativity & Voice</div>
+        <div class="level-4">Original concept with a memorable hook and a confident creative voice.</div>
+        <div class="level-3">Solid concept with some original moments.</div>
+        <div class="level-2">Predictable concept that borrows heavily from existing trailers.</div>
+        <div class="level-1">Generic or uninspired concept with no clear hook.</div>
+
+        <div class="rubric-criterion">Production & Submission</div>
+        <div class="level-4">Polished trailer plus PDF storyboard. Audio clean, edits sharp, credits included.</div>
+        <div class="level-3">Both deliverables submitted on time with minor production issues.</div>
+        <div class="level-2">One deliverable missing or significant production problems.</div>
+        <div class="level-1">Late or incomplete submission.</div>
+      </div>
+    </section>
+
+    <!-- REFLECTION -->
+    <section id="section-reflection" aria-labelledby="reflectTitle">
+      <div class="section-eyebrow">Section 08</div>
+      <h2 id="reflectTitle">Reflect <em>Honestly</em>.</h2>
+      <p>Answer in English or Mandarin. Two or three sentences each is fine. This is for you, not for the rubric.</p>
+
+      <div class="reflection">
+        <div class="reflect-card">
+          <span class="qmark" aria-hidden="true">?</span>
+          <h3>What surprised you most about writing in Mandarin?</h3>
+          <textarea data-reflect="surprise" placeholder="Type your answer..."></textarea>
+        </div>
+        <div class="reflect-card">
+          <span class="qmark" aria-hidden="true">?</span>
+          <h3>Where did you get stuck, and how did your team unstick you?</h3>
+          <textarea data-reflect="stuck" placeholder="Type your answer..."></textarea>
+        </div>
+        <div class="reflect-card">
+          <span class="qmark" aria-hidden="true">?</span>
+          <h3>What would you do differently in your next trailer?</h3>
+          <textarea data-reflect="next" placeholder="Type your answer..."></textarea>
+        </div>
+        <div class="reflect-card">
+          <span class="qmark" aria-hidden="true">?</span>
+          <h3>Which AI tool actually helped, and how?</h3>
+          <textarea data-reflect="ai" placeholder="Type your answer..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRESS CHECKLIST -->
+    <section id="section-progress" aria-labelledby="progTitle">
+      <div class="section-eyebrow">Section 09</div>
+      <h2 id="progTitle">Progress <em>Check</em>.</h2>
+      <p>Your end-to-end checklist. Tick each item as you finish it. The bar at the bottom moves with you.</p>
+
+      <div class="progress-track" id="progressTrack">
+        <label class="progress-item"><input type="checkbox" data-prog="01"><span class="step">01</span><span class="label">Pitched the trailer concept and chosen a genre.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="02"><span class="step">02</span><span class="label">Written the tagline in Pinyin and Hanzi.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="03"><span class="step">03</span><span class="label">Assigned roles: director, writer, editor, voice talent.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="04"><span class="step">04</span><span class="label">Storyboarded all six required scenes.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="05"><span class="step">05</span><span class="label">Tones and characters double-checked for accuracy.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="06"><span class="step">06</span><span class="label">Recorded all dialogue and voice-over takes.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="07"><span class="step">07</span><span class="label">Edited the trailer in CapCut or your chosen tool.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="08"><span class="step">08</span><span class="label">Added Hanzi captions to every spoken line.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="09"><span class="step">09</span><span class="label">Credited any AI tools and outside resources.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="10"><span class="step">10</span><span class="label">Reflection answered in full.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="11"><span class="step">11</span><span class="label">PDF storyboard exported from this page.</span></label>
+        <label class="progress-item"><input type="checkbox" data-prog="12"><span class="step">12</span><span class="label">Both files submitted to Schoology before the deadline.</span></label>
+      </div>
+
+      <div class="progress-bar" aria-hidden="true">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-readout">
+        <span>Project Progress</span>
+        <span><strong id="progressPercent">0%</strong> / 100%</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ===================== FOOTER ===================== -->
+<footer role="contentinfo">
+  <div>
+    <div class="footer-mark">M.</div>
+    <h4>Mandarin Cinema Lab // 普通话电影工作室</h4>
+    <p>Designed for Grade 9–12 Mandarin learners at North American International School. A practical workspace for project-based language learning.</p>
+  </div>
+  <div>
+    <h4>Credits</h4>
+    <p>Curriculum & design by Ms Katia Reed.<br>NAIS Mandarin Department, 2026.</p>
+  </div>
+  <div>
+    <h4>Submission</h4>
+    <p>Export your PDF, upload to Schoology, attach the trailer file. Done.</p>
+  </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">Saved</div>
+
+<!-- Glossary popover -->
+<div class="gloss-popover" id="glossPopover" role="tooltip"></div>
+
+<script>
+/* =========================================================
+   STATE
+   ========================================================= */
+const STORAGE_KEY = 'nais_trailer_storyboard_v1';
+const SCENE_COUNT = 9;
+const REQUIRED_SCENES = 6;
+
+let state = {
+  lang: 'en',
+  scenes: Array.from({ length: SCENE_COUNT }, (_, i) => ({
+    title: '',
+    frame: '',
+    pinyin: '',
+    hanzi: '',
+    english: '',
+    voiceover: '',
+    complete: false
+  })),
+  reflect: { surprise: '', stuck: '', next: '', ai: '' },
+  progress: {}
+};
+
+/* =========================================================
+   STORAGE
+   ========================================================= */
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { /* ignore */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+      if (!Array.isArray(state.scenes) || state.scenes.length !== SCENE_COUNT) {
+        state.scenes = Array.from({ length: SCENE_COUNT }, () => ({
+          title:'', frame:'', pinyin:'', hanzi:'', english:'', voiceover:'', complete: false
+        }));
+      }
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* =========================================================
+   STORYBOARD RENDERING
+   ========================================================= */
+const board = document.getElementById('storyboard');
+function renderStoryboard() {
+  board.innerHTML = '';
+  state.scenes.forEach((scene, i) => {
+    const required = i < REQUIRED_SCENES;
+    const card = document.createElement('article');
+    card.className = 'scene' + (scene.complete ? ' complete' : '');
+    card.setAttribute('aria-labelledby', `scene-${i+1}-label`);
+    const sceneNum = String(i + 1).padStart(2, '0');
+    card.innerHTML = `
+      <header class="scene-header">
+        <div class="scene-id" id="scene-${i+1}-label">
+          <strong>Scene ${sceneNum}</strong>${required ? '' : '<span style="color:var(--ink-2)"> // optional</span>'}
+        </div>
+        <input class="scene-title-input" data-field="title" data-i="${i}" value="${escapeAttr(scene.title)}" placeholder="Scene title..." aria-label="Scene ${i+1} title">
+      </header>
+
+      <div class="scene-frame">
+        <textarea data-field="frame" data-i="${i}" placeholder="Describe the shot. Camera angle, location, mood..." aria-label="Scene ${i+1} frame description">${escapeText(scene.frame)}</textarea>
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+      </div>
+
+      <div class="scene-fields">
+        <div class="field field-pinyin">
+          <label>Dialogue / Pinyin <span class="lang-tag">pīn yīn</span></label>
+          <input type="text" data-field="pinyin" data-i="${i}" value="${escapeAttr(scene.pinyin)}" placeholder="nǐ hǎo, wǒ shì..." aria-label="Scene ${i+1} pinyin">
+        </div>
+        <div class="field field-hanzi">
+          <label>Dialogue / 汉字 <span class="lang-tag">hàn zì</span></label>
+          <input type="text" data-field="hanzi" data-i="${i}" value="${escapeAttr(scene.hanzi)}" placeholder="你好, 我是..." aria-label="Scene ${i+1} hanzi" lang="zh">
+        </div>
+        <div class="field">
+          <label>English Translation</label>
+          <input type="text" data-field="english" data-i="${i}" value="${escapeAttr(scene.english)}" placeholder="Hello, I am..." aria-label="Scene ${i+1} english">
+        </div>
+        <div class="field">
+          <label>Voice-Over / Sound Notes</label>
+          <textarea data-field="voiceover" data-i="${i}" placeholder="Narration line, music cue, sfx..." aria-label="Scene ${i+1} voiceover">${escapeText(scene.voiceover)}</textarea>
+        </div>
+      </div>
+
+      <footer class="scene-footer">
+        <label class="scene-check">
+          <input type="checkbox" data-field="complete" data-i="${i}" ${scene.complete ? 'checked' : ''} aria-label="Mark scene ${i+1} complete">
+          Scene Complete
+        </label>
+        <button type="button" class="scene-copy" data-copyscene="${i}" aria-label="Copy scene ${i+1} text">Copy Scene</button>
+      </footer>
+    `;
+    board.appendChild(card);
+  });
+  bindSceneEvents();
+  updateSceneProgress();
+}
+
+function escapeAttr(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function escapeText(s) { return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function bindSceneEvents() {
+  board.querySelectorAll('[data-field]').forEach(el => {
+    const i = Number(el.getAttribute('data-i'));
+    const field = el.getAttribute('data-field');
+    const evt = (el.type === 'checkbox') ? 'change' : 'input';
+    el.addEventListener(evt, () => {
+      if (el.type === 'checkbox') {
+        state.scenes[i][field] = el.checked;
+        el.closest('.scene').classList.toggle('complete', el.checked);
+        updateSceneProgress();
+      } else {
+        state.scenes[i][field] = el.value;
+      }
+      save();
+    });
+  });
+  board.querySelectorAll('[data-copyscene]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = Number(btn.getAttribute('data-copyscene'));
+      const s = state.scenes[i];
+      const text = `Scene ${i+1}: ${s.title}\nFrame: ${s.frame}\nPinyin: ${s.pinyin}\nHanzi: ${s.hanzi}\nEnglish: ${s.english}\nVO: ${s.voiceover}`;
+      copyToClipboard(text).then(() => {
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy Scene'; btn.classList.remove('copied'); }, 1400);
+      });
+    });
+  });
+}
+
+function updateSceneProgress() {
+  const done = state.scenes.filter(s => s.complete).length;
+  document.getElementById('sceneProgress').textContent = `${done} / ${SCENE_COUNT}`;
+}
+
+/* =========================================================
+   COPY TO CLIPBOARD
+   ========================================================= */
+function copyToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise(resolve => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    resolve();
+  });
+}
+
+document.querySelectorAll('.copy-line').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.getAttribute('data-copy');
+    copyToClipboard(text).then(() => {
+      const original = btn.textContent;
+      btn.textContent = 'Copied';
+      setTimeout(() => { btn.textContent = original; }, 1200);
+    });
+  });
+});
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+const toast = document.getElementById('toast');
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+/* =========================================================
+   TOC ACTIVE STATE + SMOOTH SCROLL
+   ========================================================= */
+const tocLinks = document.querySelectorAll('.toc a');
+const sections = Array.from(document.querySelectorAll('main > section'));
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+sections.forEach(s => observer.observe(s));
+
+/* =========================================================
+   SCROLL REVEAL
+   ========================================================= */
+const revealEls = document.querySelectorAll('.reveal');
+const reveal = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } });
+}, { threshold: 0.12 });
+revealEls.forEach(el => reveal.observe(el));
+
+/* =========================================================
+   TABS
+   ========================================================= */
+document.querySelectorAll('.tab-list').forEach(list => {
+  const tabs = list.querySelectorAll('[role="tab"]');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('aria-controls');
+      tabs.forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+      list.parentElement.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === target);
+      });
+    });
+    tab.addEventListener('keydown', (e) => {
+      const order = Array.from(tabs);
+      const idx = order.indexOf(tab);
+      if (e.key === 'ArrowRight') { order[(idx + 1) % order.length].focus(); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { order[(idx - 1 + order.length) % order.length].focus(); e.preventDefault(); }
+    });
+  });
+});
+
+/* =========================================================
+   PROGRESS CHECKLIST
+   ========================================================= */
+const progBoxes = document.querySelectorAll('[data-prog]');
+const progFill = document.getElementById('progressFill');
+const progPct = document.getElementById('progressPercent');
+
+function updateProgressBar() {
+  const total = progBoxes.length;
+  let done = 0;
+  progBoxes.forEach(b => {
+    const id = b.getAttribute('data-prog');
+    if (state.progress[id]) { b.checked = true; done++; b.closest('.progress-item').classList.add('done'); }
+    else { b.checked = false; b.closest('.progress-item').classList.remove('done'); }
+  });
+  const pct = Math.round((done / total) * 100);
+  progFill.style.width = pct + '%';
+  progPct.textContent = pct + '%';
+}
+
+progBoxes.forEach(b => {
+  b.addEventListener('change', () => {
+    const id = b.getAttribute('data-prog');
+    state.progress[id] = b.checked;
+    save(); updateProgressBar();
+  });
+});
+
+/* =========================================================
+   REFLECTION TEXTAREAS
+   ========================================================= */
+document.querySelectorAll('[data-reflect]').forEach(t => {
+  const key = t.getAttribute('data-reflect');
+  t.value = state.reflect[key] || '';
+  t.addEventListener('input', () => {
+    state.reflect[key] = t.value;
+    save();
+  });
+});
+
+/* =========================================================
+   GLOSSARY POPOVER
+   ========================================================= */
+const glossData = {
+  '电影': { py: 'diàn yǐng', en: 'Movie. The big-screen kind. Use this on your title card.' },
+  '预告片': { py: 'yù gào piàn', en: 'Trailer. Literally a "preview reel". Your end product.' }
+};
+const glossPop = document.getElementById('glossPopover');
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest('.gloss');
+  if (!trigger) {
+    glossPop.classList.remove('visible');
+    return;
+  }
+  const term = trigger.getAttribute('data-term');
+  const data = glossData[term];
+  if (!data) return;
+  glossPop.innerHTML = `<span class="term-zh" lang="zh">${term}</span><span class="term-py">${data.py}</span>${data.en}`;
+  const r = trigger.getBoundingClientRect();
+  glossPop.classList.add('visible');
+  const popW = 280;
+  let left = r.left;
+  if (left + popW > window.innerWidth - 16) left = window.innerWidth - popW - 16;
+  glossPop.style.left = left + 'px';
+  glossPop.style.top = (r.bottom + 8) + 'px';
+});
+
+/* =========================================================
+   LANGUAGE TOGGLE
+   ========================================================= */
+const btnEn = document.getElementById('btnLangEn');
+const btnZh = document.getElementById('btnLangZh');
+function setLang(lang) {
+  state.lang = lang;
+  document.body.setAttribute('data-lang', lang);
+  btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+  btnZh.setAttribute('aria-pressed', lang === 'zh' ? 'true' : 'false');
+  save();
+}
+btnEn.addEventListener('click', () => setLang('en'));
+btnZh.addEventListener('click', () => setLang('zh'));
+
+/* =========================================================
+   SAVE & EXPORT
+   ========================================================= */
+document.getElementById('btnSave').addEventListener('click', () => { save(); showToast('Draft Saved'); });
+document.getElementById('btnSaveScenes').addEventListener('click', () => { save(); showToast('Storyboard Saved'); });
+document.getElementById('btnClearScenes').addEventListener('click', () => {
+  if (!confirm('Clear every scene? This cannot be undone.')) return;
+  state.scenes = Array.from({ length: SCENE_COUNT }, () => ({
+    title:'', frame:'', pinyin:'', hanzi:'', english:'', voiceover:'', complete: false
+  }));
+  save(); renderStoryboard(); showToast('Cleared');
+});
+
+function exportPdf() {
+  // Make sure all current input values are captured before printing
+  save();
+  showToast('Opening Print Dialog');
+  setTimeout(() => window.print(), 250);
+}
+document.getElementById('btnExportPdf').addEventListener('click', exportPdf);
+document.getElementById('btnExportScenesPdf').addEventListener('click', exportPdf);
+
+// Make sure inputs print their current values
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+    if (el.type === 'text' || el.tagName.toLowerCase() === 'input') {
+      el.setAttribute('value', el.value);
+    } else {
+      el.textContent = el.value;
+    }
+  });
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+load();
+setLang(state.lang || 'en');
+renderStoryboard();
+updateProgressBar();
+</script>
+
+</body>
+</html>
